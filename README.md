@@ -106,4 +106,6 @@ fill in base64-encoded values, and apply.
 
 ## License
 
-No license file is included; all rights reserved unless stated otherwise.
+Proprietary — © 2026 Mehmet Sunkur. All rights reserved. This repository is
+published for portfolio and demonstration purposes only; no rights to use, copy,
+modify, or distribute the code are granted. See [LICENSE](LICENSE).
