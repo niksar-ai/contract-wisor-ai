@@ -1,0 +1,83 @@
+[tool.poetry]
+name = "contract-wisor-ai"
+version = "0.1.0"
+description = "contract-visor-doc2text module"
+authors = ["Mehmet sunkur <mehmetsunkur@gmail.com>"]
+readme = "README.md"
+packages = [{include = "doc2json"}]
+
+#[console_scripts]
+#foobar = doc2json.main:run [bar, bar]
+
+# One which depends on extras:
+#foobar = foomod:main_bar [bar,baz]
+#entry_points = {'console_scripts': ['doc2json=doc2json.main:run']}
+
+
+[tool.poetry.dependencies]
+python = ">=3.9,<3.13"
+temporalio = "^1.6.0"
+psycopg2-binary = "^2.9.9"
+sqlmodel = "^0.0.21"
+sqlalchemy = "^2.0.31"
+asyncpg = "^0.29.0"
+fastapi = "^0.111.1"
+pyping = "^0.0.6"
+uvicorn = "^0.30.4"
+unstructured = {extras = ["all-docs"], version = "^0.15.0"}
+python-pptx = "^0.6.23"
+pdfminer-six = "^20240706"
+pillow-heif = "^0.18.0"
+matplotlib = "^3.9.1"
+#pycryptodome = "^3.20.0"
+unstructured-inference = "^0.7.36"
+markdown = "^3.6"
+pytesseract = "^0.3.10"
+unstructured-pytesseract = "^0.3.12"
+langchain-core = "^0.2.29"
+langchain-openai = "^0.1.21"
+langchain-community = "^0.2.11"
+chromadb = "^0.5.5"
+backoff = "^2.2.1"
+langchain-chroma = "^0.1.2"
+unstructured-ingest = "^0.0.3"
+nltk = {extras = ["all"], version = "3.9.1"}
+#nltk = "3.9.1"
+kink = "^0.8.0"
+asyncpg-lostream = "^0.1.2"
+aiofiles = "^24.1.0"
+jsonschema = "^4.23.0"
+openai = "^1.43.0"
+
+[tool.poetry.group.dev.dependencies]
+#simple-ddl-parser = "^1.6.0"
+pytest-asyncio = "^0.23.8"
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --capture=tee-sys -W ignore::DeprecationWarning "
+log_cli_level = "INFO"
+log_cli="True"
+testpaths = [
+    "tests",
+    "integration",
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+# Poetry pre-1.2.x style, understood by Poetry 1.0–1.2
+[tool.poetry.dev-dependencies]
+pytest = "*"
+pytest-mock = "*"
+
+#[[tool.poetry.source]]
+#name = "proxypi-in-docker"
+#url = "http://host.docker.internal:9191/index/"
+#priority = "supplemental"
+
+#[[tool.poetry.source]]
+#name = "proxypi-localhost"
+#url = "http://localhost:9191/index/"
+#priority = "primary"

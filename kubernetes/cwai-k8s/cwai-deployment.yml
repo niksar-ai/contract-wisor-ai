@@ -1,0 +1,142 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cwai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cwai
+      version: "v1"
+  template:
+    metadata:
+      labels:
+        app: cwai
+        version: "v1"
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - cwai
+                topologyKey: kubernetes.io/hostname
+              weight: 100
+      initContainers:
+        - name: init-ds
+          image: busybox:latest
+          command:
+            - "/bin/sh"
+            - "-c"
+            - |
+              while true
+              do
+                rt=$(nc -z -w 1 192.0.2.10 5432)
+                if [ $? -eq 0 ]; then
+                  echo "DB is UP"
+                  break
+                fi
+                echo "DB is not yet reachable;sleep for 10s before retry"
+                sleep 10
+              done
+      containers:
+        - name: cwai-app
+          image: localhost:32000/cw/ai:latest
+          env:
+            - name: TITLE
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: title
+              # value: CwAi-Api
+            - name: DESCRIPTION
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: description
+            - name: DEBUG
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: debug
+            - name: POSTGRES_USER
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: postgres-user
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cwai-secret
+                  key: postgres-password
+            - name: POSTGRES_SERVER
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: postgres-server
+            - name: POSTGRES_PORT
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: postgres-port
+            - name: POSTGRES_DB
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: postgres-db
+            - name: TEMPORAL_ADDRESS
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: temporal-address
+            - name: CHROMADB_HOST
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: chromadb-host
+            - name: CHROMADB_PORT
+              valueFrom: 
+                configMapKeyRef:
+                  name: cwai-config
+                  key: chromadb-port
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cwai-secret
+                  key: openai-api-key
+            - name: OPENAI_ORG_ID
+              valueFrom:
+                secretKeyRef:
+                  name: cwai-secret
+                  key: openai-org-id      
+            - name: OPENAI_PROJECT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: cwai-secret
+                  key: openai-project-id
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2"
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /api/cwai/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /api/cwai/health
+              port: http
+            initialDelaySeconds: 120

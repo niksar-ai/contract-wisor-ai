@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cwai-config
+  namespace: cw-cs-test
+data:
+  title: "My API"
+  description: "A simple API"
+  debug: "true"
+  postgres-user: temporal
+  postgres-server: 192.0.2.10
+  postgres-port: "5432"
+  postgres-db: contractwisor
+  temporal-address: 192.0.2.10:7233
+  chromadb-host: cwai-chromadb
+  chromadb-port: "8000"
+  chromadb-collection: contract-wisor
+  cs-postgres-ip: 192.0.2.10
+  cs-postgres-port: "5432"
+  cs-postgres-db: contractwisor
+

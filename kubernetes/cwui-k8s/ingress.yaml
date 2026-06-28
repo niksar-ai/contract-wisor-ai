@@ -1,0 +1,36 @@
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cwui
+  namespace: cw1
+spec:
+  ingressClassName: "nginx"
+  rules:
+  - host: dashboard.com
+    http:
+      paths:
+      - path: /api
+        pathType: Prefix 
+        backend:
+          service:
+            name: cwapi
+            port: 
+              name: http
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: cwui
+            port: 
+              name: http
+  - host: pgadmin.dashboard.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix 
+        backend:
+          service:
+            name: cwapi-pgadmin
+            port: 
+              name: http

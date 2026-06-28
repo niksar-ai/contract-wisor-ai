@@ -1,0 +1,109 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cwapi-temporal-postgresql
+  namespace: cw1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cwapi-temporal-postgresql
+  template:
+    metadata:
+      labels:
+        app: cwapi-temporal-postgresql
+    spec:
+      volumes:
+        - name: data
+          emptyDir: {}
+      containers:
+        - name: postgres
+          image: postgres:13
+          env:
+            - name: POSTGRES_USER
+              value: temporal
+            - name: POSTGRES_PASSWORD
+              value: temporal
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+              subPath: postgres
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cwapi-temporal-postgresql
+  namespace: cw1
+spec:
+  selector:
+    app: cwapi-temporal-postgresql
+  ports:
+    - port: 5432
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cwapi-temporal
+  namespace: cw1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cwapi-temporal
+  template:
+    metadata:
+      labels:
+        app: cwapi-temporal
+    spec:
+      volumes:
+        - name: data
+          emptyDir: {}
+      containers:
+        - name: postgres
+          image: temporalio/auto-setup:1.24.2
+          env:
+            - name: DB
+              value: postgres12
+            - name: DB_PORT
+              value: "5432"
+            - name: POSTGRES_USER
+              value: temporal
+            - name: POSTGRES_PWD
+              value: temporal
+            - name: POSTGRES_SEEDS
+              value: cwapi-temporal-postgresql
+          ports:
+            - containerPort: 7233
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+              subPath: postgres
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cwapi-temporal
+  namespace: cw1
+spec:
+  selector:
+    app: cwapi-temporal
+  ports:
+    - port: 7233

@@ -1,0 +1,16 @@
+export TITLE=My API
+export DESCRIPTION=MyApi
+export OPENAPI_PREFIX=
+export DEBUG=true
+export POSTGRES_USER=temporal
+export POSTGRES_PASSWORD=change-me
+export POSTGRES_SERVER=127.0.0.1
+export POSTGRES_PORT=5432
+export POSTGRES_DB=contractwisor
+export TEMPORAL_ADDRESS=127.0.0.1:7233
+export CHROMADB_HOST=localhost
+export CHROMADB_PORT=8000
+export CHROMADB_COLLECTION=contract-wisor
+export OPENAI_API_KEY=sk-your-openai-api-key
+export OPENAI_ORG_ID=org-your-openai-org-id
+export OPENAI_PROJECT_ID=proj_your-openai-project-id

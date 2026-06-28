@@ -1,0 +1,38 @@
+
+
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: cwapi
+#   namespace: cw1
+#   labels:
+#     app: cwapi
+# spec:
+#   type: ExternalName
+#   externalName: cwapi.local
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: cwapi
+spec:
+  ports:
+  - name: http
+    port: 8089
+    targetPort: 8089
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: cwapi
+  labels:
+    kubernetes.io/service-name: cwapi
+addressType: IPv4
+ports:
+  - name: ''
+    appProtocol: http
+    protocol: TCP
+    port: 8089
+endpoints:
+  - addresses:
+      - "192.168.47.163"

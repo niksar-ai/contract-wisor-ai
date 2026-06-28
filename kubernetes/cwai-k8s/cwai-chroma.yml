@@ -1,0 +1,43 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cwai-chromadb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cwai-chromadb
+  template:
+    metadata:
+      labels:
+        app: cwai-chromadb
+    spec:
+      volumes:
+        - name: data
+          emptyDir: {}
+      containers:
+        - name: cwai-chromadb
+          image: ghcr.io/chroma-core/chroma:latest
+          env:
+            - name: IS_CW
+              value: "true"
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cwai-chromadb
+spec:
+  selector:
+    app: cwai-chromadb
+  ports:
+    - port: 8000

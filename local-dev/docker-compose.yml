@@ -1,0 +1,85 @@
+name: contract-wisor-ai-dev
+networks:
+  net:
+    driver: bridge
+volumes:
+  app-pgdata:
+  sftp-data:
+services:
+  chromadb:
+    image: chromadb/chroma:latest
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/chroma/chroma # this is the default path, change it as needed
+      - ANONYMIZED_TELEMETRY=FALSE
+    ports:
+      - 8300:8000
+    networks:
+      - net
+  temporal-postgresql:
+    environment:
+      POSTGRES_PASSWORD: temporal
+      POSTGRES_USER: temporal
+    image: postgres:13
+    ports:
+      - 5433:5432
+    volumes:
+      - /var/lib/postgresql/data
+
+  # Application database (separate from Temporal's metadata store above).
+  # Published on host port 5432 so the app can reach it at localhost:5432.
+  app-postgresql:
+    environment:
+      POSTGRES_PASSWORD: temporal
+      POSTGRES_USER: temporal
+      POSTGRES_DB: contractwisor
+    image: postgres:13
+    ports:
+      - 5432:5432
+    networks:
+      - net
+    volumes:
+      - app-pgdata:/var/lib/postgresql/data
+
+  temporal:
+    depends_on:
+      - temporal-postgresql
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=temporal-postgresql
+    image: temporalio/auto-setup:1.24.2
+    ports:
+      - 7233:7233
+
+  temporal-admin-tools:
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CLI_ADDRESS=temporal:7233
+    image: temporalio/admin-tools:1.24.2-tctl-1.18.1-cli-0.13.0
+    stdin_open: true
+    tty: true
+
+  temporal-ui:
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    image: temporalio/ui:2.26.2
+    ports:
+      - 9080:8080
+  sftp:
+    image: atmoz/sftp:latest
+    command: demo:demo:1000:1000:ftp_data
+    volumes:
+      - sftp-data:/home/demo/ftp_data
+    ports:
+      - 2022:22
+    networks:
+      - net
+

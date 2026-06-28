@@ -1,0 +1,110 @@
+[
+    {
+        "question_text": "Is the contract still in effect?",
+        "id": 0,
+        "code": "Q_ACTIVE",
+        "answers": []
+    },
+    {
+        "question_text": "Title of the contract",
+        "id": 1,
+        "code": "Q_TITLE",
+        "answers": []
+    },
+    {
+        "question_text": "Parties to the contract",
+        "id": 2,
+        "code": "Q_PARTS",
+        "answers": []
+    },
+    {
+        "question_text": "Subject of the contract",
+        "id": 3,
+        "code": "Q_SUBJECT",
+        "answers": []
+    },
+    {
+        "question_text": "Effective date / Expiration date",
+        "id": 4,
+        "code": "Q_PERIOD",
+        "answers": []
+    },
+    {
+        "question_text": "Term",
+        "id": 5,
+        "code": "Q_LENGTH",
+        "answers": []
+    },
+    {
+        "question_text": "Contract amount",
+        "id": 6,
+        "code": "Q_AMOUNT",
+        "answers": []
+    },
+    {
+        "question_text": "Provision on assignment of the contract or transfer of receivables",
+        "id": 7,
+        "code": "Q_TRANSFER",
+        "answers": []
+    },
+    {
+        "question_text": "Provision on change of shareholding or control of the contracting parties",
+        "id": 8,
+        "code": "Q_PARTY_CHANGE",
+        "answers": []
+    },
+    {
+        "question_text": "Confidentiality provision in the contract",
+        "id": 9,
+        "code": "Q_NDA",
+        "answers": []
+    },
+    {
+        "question_text": "Provision on the Protection of Personal Data in the contract",
+        "id": 10,
+        "code": "Q_GDPR",
+        "answers": []
+    },
+    {
+        "question_text": "Provision on Intellectual Property Rights in the contract",
+        "id": 11,
+        "code": "Q_INTELLECTUAL",
+        "answers": []
+    },
+    {
+        "question_text": "Penalty clause provision in the contract",
+        "id": 12,
+        "code": "Q_PENALTY",
+        "answers": []
+    },
+    {
+        "question_text": "Provision on termination or expiration of the contract",
+        "id": 13,
+        "code": "Q_TERMINATION",
+        "answers": []
+    },
+    {
+        "question_text": "Stamp or receipt indicating that the contract's stamp duty has been paid",
+        "id": 14,
+        "code": "Q_STAMP",
+        "answers": []
+    },
+    {
+        "question_text": "Other",
+        "id": 15,
+        "code": "Q_OTHER",
+        "answers": []
+    },
+    {
+        "question_text": "Notes",
+        "id": 16,
+        "code": "Q_NOTES",
+        "answers": []
+    },
+    {
+        "question_text": "Assessment",
+        "id": 17,
+        "code": "Q_COMMENTS",
+        "answers": []
+    }
+]

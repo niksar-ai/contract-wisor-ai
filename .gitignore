@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.egg-info/
+*.pyc
+.venv/
+venv/
+
+# Environment / secrets
+.env
+.envrc
+*.env
+
+# Kubernetes secrets (use the *.example.yaml templates instead)
+**/cwai-secret.yaml

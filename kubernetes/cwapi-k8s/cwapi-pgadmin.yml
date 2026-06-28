@@ -1,0 +1,120 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cwapi-pgadmin
+  namespace: cw1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cwapi-pgadmin
+      version: "v1"
+  template:
+    metadata:
+      labels:
+        app: cwapi-pgadmin
+        version: "v1"
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - cwapi-pgadmin
+                topologyKey: kubernetes.io/hostname
+              weight: 100
+      initContainers:
+        - name: init-ds
+          image: busybox:latest
+          command:
+            - "/bin/sh"
+            - "-c"
+            - |
+              while true
+              do
+                rt=$(nc -z -w 1 cwapi-postgresql 5432)
+                if [ $? -eq 0 ]; then
+                  echo "DB is UP"
+                  break
+                fi
+                echo "DB is not yet reachable;sleep for 10s before retry"
+                sleep 10
+              done
+      volumes:
+        # `name` here must match the name
+        # specified in the volume mount
+        - name: cwapi-pgadmin-config-configmap-volume
+          #
+          configMap:
+            # `name` here must match the name
+            # specified in the ConfigMap's YAML
+            name: cwapi-pgadmin-config
+      containers:
+        - name: cwapi-pgadmin-app
+          image: dpage/pgadmin4
+          env:
+            - name: PGADMIN_DEFAULT_EMAIL
+              value: user@domain.com
+            - name: PGADMIN_DEFAULT_PASSWORD
+              value: temporal
+              # to force ipv4, pgadmin defailt is ipv6
+            - name: PGADMIN_LISTEN_ADDRESS
+              value: "0.0.0.0"
+            - name: PGADMIN_LISTEN_PORT
+              value: "5050"
+            - name: PGADMIN_CONFIG_WTF_CSRF_CHECK_DEFAULT
+              value: "False"
+            - name: PGADMIN_CONFIG_WTF_CSRF_ENABLED
+              value: "False"
+          volumeMounts:
+            - name: cwapi-pgadmin-config-configmap-volume
+              mountPath: /pgadmin4/servers.json
+              subPath: servers.json
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"
+          ports:
+            - name: http
+              containerPort: 5050
+          readinessProbe:
+            exec:
+              command:
+              - wget
+              - -O
+              - "-"
+              - http://0.0.0.0:5050/misc/ping 
+              # no localhost as forced tro ipv4
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            failureThreshold: 6
+          livenessProbe:
+            exec:
+              command:
+              - wget
+              - -O
+              - "-"
+              - http://0.0.0.0:5050/misc/ping 
+              # no localhost as forced tro ipv4
+            initialDelaySeconds: 120
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cwapi-pgadmin
+  namespace: cw1
+  labels:
+    app: cwapi-pgadmin
+spec:
+  selector:
+    app: cwapi-pgadmin
+  ports:
+    - name: http
+      port: 5050

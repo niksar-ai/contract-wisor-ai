@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cwapi-postgresql
+  namespace: cw1
+  labels:
+    app: cwapi-postgresql
+type: Opaque
+data:
+  postgresql-password: PLACEHOLDER_BASE64_POSTGRES_PASSWORD
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cwapi-postgresql
+  namespace: cw1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cwapi-postgresql
+  template:
+    metadata:
+      labels:
+        app: cwapi-postgresql
+    spec:
+      volumes:
+        - name: data
+          emptyDir: {}
+      containers:
+        - name: postgres
+          image: postgres:16.3
+          env:
+            - name: POSTGRES_USER
+              value: temporal
+            - name: POSTGRES_DB
+              value: contractwisor
+            - name: POSTGRES_PASSWORD
+              value: temporal
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+              subPath: postgres
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cwapi-postgresql
+  namespace: cw1
+spec:
+  selector:
+    app: cwapi-postgresql
+  ports:
+    - port: 5432

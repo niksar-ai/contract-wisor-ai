@@ -1,0 +1,100 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the README at:
+// https://github.com/microsoft/vscode-dev-containers/tree/v0.209.6/containers/java
+{
+	"name": "ContractHipster",
+	"build": {
+	  "dockerfile": "Dockerfile",
+	  "args": {
+		// Update the VARIANT arg to pick a Java version: 17, 19
+		// Append -bullseye or -buster to pin to an OS version.
+		// Use the -bullseye variants on local arm64/Apple Silicon.
+		"VARIANT": "21-bookworm",
+		// Options
+		// maven and gradle wrappers are used by default, we don't need them installed globally
+		"INSTALL_MAVEN": "true",
+		"INSTALL_GRADLE": "true",
+		"NODE_VERSION": "20.15.0"
+	  }
+	},
+	"runArgs": ["--network=temporal-network", "--add-host=host.docker.internal:host-gateway"],
+  
+	"customizations": {
+	  "vscode": {
+		// Set *default* container specific settings.json values on container create.
+		"settings": {
+		  "java.jdt.ls.java.home": "/docker-java-home"
+		},
+  
+		// Add the IDs of extensions you want installed when the container is created.
+		"extensions": [
+		  "christian-kohler.npm-intellisense",
+		  "firsttris.vscode-jest-runner",
+		  "ms-vscode.vscode-typescript-tslint-plugin",
+		  "dbaeumer.vscode-eslint",
+		  "vscjava.vscode-java-pack",
+		  "pivotal.vscode-boot-dev-pack",
+		  "esbenp.prettier-vscode"
+		]
+	  }
+	},
+  
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	"forwardPorts": [9060, 3001, 9000, 8080],
+  
+	// Use 'postCreateCommand' to run commands after the container is created.
+	"postCreateCommand": "npm install -g generator-jhipster",
+  
+	// Comment out connect as root instead. More info: https://aka.ms/vscode-remote/containers/non-root.
+	"remoteUser": "vscode",
+	"features": {
+	  "docker-in-docker": "latest",
+	  "docker-from-docker": "latest",
+	  "ghcr.io/devcontainers-contrib/features/temporal-cli:1": {
+		"version": "latest"
+	},
+	  "ghcr.io/favalos/devcontainer-features/temporalio:1": {},
+	  "ghcr.io/devcontainers/features/python:1": {
+		"installTools": true,
+		"enableShared": true,
+		"installJupyterlab": true,
+		"version": "3.10"
+	},
+	  "ghcr.io/devcontainers-contrib/features/gradle-sdkman:2": {
+		"version": "latest",
+		"jdkVersion": "latest",
+		"jdkDistro": "tem"
+	},
+	  "ghcr.io/devcontainers/features/java:1": {
+		"installGradle": true,
+		"installMaven": true,
+		"installAnt": true,
+		"installGroovy": true,
+		"version": "latest",
+		"jdkDistro": "tem",
+		"gradleVersion": "latest",
+		"mavenVersion": "latest",
+		"antVersion": "latest",
+		"groovyVersion": "latest"
+	},
+	  "ghcr.io/devcontainers-contrib/features/maven-sdkman:2": {
+		"version": "latest",
+		"jdkVersion": "latest",
+		"jdkDistro": "tem"
+	},
+	  "ghcr.io/devcontainers-contrib/features/poetry:2": {
+		"version": "latest"
+	},
+	  "ghcr.io/devcontainers/features/node:1": {
+		"nodeGypDependencies": true,
+		"installYarnUsingApt": true,
+		"version": "lts",
+		"nvmVersion": "latest"
+	},
+	"ghcr.io/devcontainers/features/nix:1": {
+		"multiUser": true,
+		"version": "latest"
+	}
+	}
+	
+  }
+  
